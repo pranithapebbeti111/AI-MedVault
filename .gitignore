@@ -4,3 +4,5 @@
 dist/
 build/
 *.log
+# Private medical documents
+server/private_uploads/
