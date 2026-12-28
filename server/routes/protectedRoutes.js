@@ -5,8 +5,7 @@ const { protect } = require("../middleware/authMiddleware");
 const { authorizeRoles } = require("../middleware/roleMiddleware");
 
 const upload = require("../middleware/uploadMiddleware");
-const { uploadRecord } = require("../controllers/recordController");
-
+const { uploadRecord, getMyRecords, viewRecord, downloadRecord, deleteRecord } = require("../controllers/recordController");
 // Patient-only route
 router.get(
     "/patient",
@@ -53,4 +52,37 @@ router.post(
     upload.single("file"),
     uploadRecord
 );
+
+// Get patient's own medical records (Patient only)
+router.get(
+    "/records",
+    protect,
+    authorizeRoles("patient"),
+    getMyRecords
+);
+
+// View a specific medical record (Patient only)
+router.get(
+    "/records/:id/view",
+    protect,
+    authorizeRoles("patient"),
+    viewRecord
+);
+
+// Download a specific medical record (Patient only)
+router.get(
+    "/records/:id/download",
+    protect,
+    authorizeRoles("patient"),
+    downloadRecord
+);
+
+// Delete a specific medical record (Patient only)
+router.delete(
+    "/records/:id",
+    protect,
+    authorizeRoles("patient"),
+    deleteRecord
+);
+
 module.exports = router;

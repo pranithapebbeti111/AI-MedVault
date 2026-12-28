@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Login from "./components/Login";
 import RecordUpload from "./components/RecordUpload";
+import MyRecords from "./components/MyRecords";
 
 function App() {
     const [isLoggedIn, setIsLoggedIn] = useState(
@@ -20,6 +21,7 @@ function App() {
                     <h2>Welcome to AI-MedVault</h2>
                     <button onClick={handleLogout}>Logout</button>
                     <RecordUpload />
+                    <MyRecords />
                 </>
             ) : (
                 <Login onLogin={() => setIsLoggedIn(true)} />
