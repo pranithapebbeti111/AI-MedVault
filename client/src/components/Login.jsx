@@ -1,13 +1,17 @@
 import { useState } from "react";
 
 function Login({ onLogin }) {
+    const [isRegistering, setIsRegistering] = useState(false);
+
+    const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+
     const [message, setMessage] = useState("");
     const [messageType, setMessageType] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const handleLogin = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         try {
@@ -15,25 +19,46 @@ function Login({ onLogin }) {
             setMessage("");
             setMessageType("");
 
+            const endpoint = isRegistering
+                ? "register"
+                : "login";
+
+            const body = isRegistering
+                ? { name, email, password }
+                : { email, password };
+
             const response = await fetch(
-                "http://localhost:5000/api/auth/login",
+                `http://localhost:5000/api/auth/${endpoint}`,
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify(body)
                 }
             );
 
             const data = await response.json();
 
             if (response.ok) {
-                localStorage.setItem("token", data.token);
-                localStorage.setItem("user", JSON.stringify(data.user));
-                onLogin();
+                if (isRegistering) {
+                    setMessage("Account created successfully! Please sign in.");
+                    setMessageType("success");
+
+                    setIsRegistering(false);
+                    setName("");
+                    setPassword("");
+                } else {
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem(
+                        "user",
+                        JSON.stringify(data.user)
+                    );
+
+                    onLogin();
+                }
             } else {
-                setMessage(data.message || "Login failed");
+                setMessage(data.message || "Something went wrong");
                 setMessageType("error");
             }
 
@@ -43,6 +68,15 @@ function Login({ onLogin }) {
         } finally {
             setLoading(false);
         }
+    };
+
+    const switchMode = () => {
+        setIsRegistering(!isRegistering);
+        setMessage("");
+        setMessageType("");
+        setName("");
+        setEmail("");
+        setPassword("");
     };
 
     return (
@@ -56,7 +90,9 @@ function Login({ onLogin }) {
             <div className="login-layout">
 
                 <div className="login-intro">
-                    <span className="section-label">YOUR PERSONAL HEALTH VAULT</span>
+                    <span className="section-label">
+                        YOUR PERSONAL HEALTH VAULT
+                    </span>
 
                     <h1>
                         Your health records.
@@ -70,6 +106,7 @@ function Login({ onLogin }) {
                     </p>
 
                     <div className="login-features">
+
                         <div className="login-feature">
                             <span>✓</span>
                             <div>
@@ -93,21 +130,51 @@ function Login({ onLogin }) {
                                 <p>Manage access to your personal records.</p>
                             </div>
                         </div>
+
                     </div>
                 </div>
 
                 <div className="login-card">
 
                     <div className="login-card-heading">
+
                         <div className="login-card-icon">↗</div>
-                        <h2>Welcome back</h2>
-                        <p>Sign in to access your medical records.</p>
+
+                        <h2>
+                            {isRegistering
+                                ? "Create your account"
+                                : "Welcome back"}
+                        </h2>
+
+                        <p>
+                            {isRegistering
+                                ? "Register to get started with AI-MedVault."
+                                : "Sign in to access your medical records."}
+                        </p>
+
                     </div>
 
-                    <form onSubmit={handleLogin}>
+                    <form onSubmit={handleSubmit}>
+
+                        {isRegistering && (
+                            <div className="login-form-group">
+                                <label htmlFor="name">Full Name</label>
+
+                                <input
+                                    id="name"
+                                    type="text"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    placeholder="Enter your full name"
+                                    autoComplete="name"
+                                    required
+                                />
+                            </div>
+                        )}
 
                         <div className="login-form-group">
                             <label htmlFor="email">Email Address</label>
+
                             <input
                                 id="email"
                                 type="email"
@@ -121,13 +188,19 @@ function Login({ onLogin }) {
 
                         <div className="login-form-group">
                             <label htmlFor="password">Password</label>
+
                             <input
                                 id="password"
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Enter your password"
-                                autoComplete="current-password"
+                                autoComplete={
+                                    isRegistering
+                                        ? "new-password"
+                                        : "current-password"
+                                }
+                                minLength={6}
                                 required
                             />
                         </div>
@@ -137,7 +210,12 @@ function Login({ onLogin }) {
                             className="login-submit-btn"
                             disabled={loading}
                         >
-                            {loading ? "Signing in..." : "Sign In"}
+                            {loading
+                                ? "Please wait..."
+                                : isRegistering
+                                    ? "Create Account"
+                                    : "Sign In"}
+
                             {!loading && <span> →</span>}
                         </button>
 
@@ -149,12 +227,26 @@ function Login({ onLogin }) {
                         </div>
                     )}
 
+                    <div className="login-register-switch">
+                        {isRegistering
+                            ? "Already have an account?"
+                            : "Don't have an account?"}
+
+                        <button
+                            type="button"
+                            onClick={switchMode}
+                        >
+                            {isRegistering ? "Sign In" : "Register"}
+                        </button>
+                    </div>
+
                     <div className="login-security">
                         <span>🔒</span>
                         Your session is protected with secure authentication.
                     </div>
 
                 </div>
+
             </div>
 
             <footer className="login-footer">

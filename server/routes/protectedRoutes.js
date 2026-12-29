@@ -6,6 +6,14 @@ const { authorizeRoles } = require("../middleware/roleMiddleware");
 
 const upload = require("../middleware/uploadMiddleware");
 const { uploadRecord, getMyRecords, viewRecord, downloadRecord, deleteRecord } = require("../controllers/recordController");
+const {
+    createShareAccess,
+    validateShareAccess,
+    viewSharedRecord,
+    revokeShareAccess,
+    getMyShares
+} = require("../controllers/shareController");
+
 // Patient-only route
 router.get(
     "/patient",
@@ -85,4 +93,43 @@ router.delete(
     deleteRecord
 );
 
+// Create temporary sharing access (Patient)
+router.post(
+    "/share/create",
+    protect,
+    authorizeRoles("patient"),
+    createShareAccess
+);
+
+// Validate QR token (Doctor)
+router.post(
+    "/share/validate",
+    protect,
+    authorizeRoles("doctor"),
+    validateShareAccess
+);
+
+// View or download shared document (Doctor)
+router.post(
+    "/share/record/view",
+    protect,
+    authorizeRoles("doctor"),
+    viewSharedRecord
+);
+
+// Revoke sharing access (Patient)
+router.patch(
+    "/share/revoke/:shareId",
+    protect,
+    authorizeRoles("patient"),
+    revokeShareAccess
+);
+
+// Get sharing history (Patient)
+router.get(
+    "/share/my-shares",
+    protect,
+    authorizeRoles("patient"),
+    getMyShares
+);
 module.exports = router;
