@@ -1460,3 +1460,160 @@
         flex-wrap: wrap;
     }
 }
+
+.audit-container {
+    padding: 30px;
+}
+
+.audit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.audit-header h2 {
+    margin-bottom: 8px;
+}
+
+.audit-count {
+    flex-shrink: 0;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: var(--secondary);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.audit-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.audit-controls label {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.audit-controls select {
+    min-width: 220px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-primary);
+}
+
+.audit-list {
+    display: grid;
+    gap: 14px;
+}
+
+.audit-card {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.audit-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 15px;
+}
+
+.audit-card-heading h3 {
+    font-size: 16px;
+}
+
+.audit-card-heading time {
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-align: right;
+}
+
+.audit-card dl {
+    display: grid;
+    gap: 10px;
+}
+
+.audit-card dl > div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 12px;
+    font-size: 14px;
+}
+
+.audit-card dt {
+    color: var(--text-secondary);
+}
+
+.audit-card dd {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.audit-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.audit-pagination > div {
+    display: flex;
+    gap: 8px;
+}
+
+.audit-pagination button {
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--primary);
+}
+
+.audit-pagination button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+@media (max-width: 650px) {
+    .audit-container {
+        padding: 16px;
+    }
+
+    .audit-header,
+    .audit-card-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .audit-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .audit-controls select {
+        min-width: 0;
+    }
+
+    .audit-card dl > div {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+
+    .audit-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

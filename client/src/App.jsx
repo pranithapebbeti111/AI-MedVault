@@ -4,6 +4,9 @@ import RecordUpload from "./components/RecordUpload";
 import MyRecords from "./components/MyRecords";
 import ShareRecords from "./components/ShareRecords";
 import DoctorShare from "./components/DoctorShare";
+import AuditLogs from "./components/AuditLogs";
+import DoctorActivity from "./components/DoctorActivity";
+
 function App() {
     const [isLoggedIn, setIsLoggedIn] = useState(
         Boolean(localStorage.getItem("token"))
@@ -19,7 +22,7 @@ function App() {
 const isDoctorShareRoute = currentPath.startsWith("/doctor/share/");
 useEffect(() => {
     const fetchRecords = async () => {
-        if (!isLoggedIn) return;
+        if (!isLoggedIn || user.role !== "patient") return;
 
         try {
             const token = localStorage.getItem("token");
@@ -46,7 +49,7 @@ useEffect(() => {
     };
 
     fetchRecords();
-}, [isLoggedIn]);
+}, [isLoggedIn, user.role]);
     const handleLogout = () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
@@ -56,6 +59,7 @@ useEffect(() => {
     if (!isLoggedIn) {
     return <Login onLogin={() => setIsLoggedIn(true)} />;
 }
+
 
 // Doctor QR access page
 if (isDoctorShareRoute) {
@@ -76,6 +80,58 @@ if (isDoctorShareRoute) {
     return <DoctorShare />;
 }
 
+if (user.role === "doctor") {
+    return (
+        <div className="dashboard-layout">
+            <aside className="sidebar">
+                <div className="sidebar-brand">
+                    <div className="sidebar-logo">M</div>
+                    <span>AI-MedVault</span>
+                </div>
+                <div className="sidebar-menu">
+                    <p className="menu-heading">DOCTOR PORTAL</p>
+                    <div className="sidebar-item active">
+                        <span className="sidebar-icon">◷</span>
+                        My Activity
+                    </div>
+                </div>
+                <div className="sidebar-bottom">
+                    <div className="sidebar-security">
+                        <span>🔒</span>
+                        <div>
+                            <strong>Private activity</strong>
+                            <small>Only your activity is shown</small>
+                        </div>
+                    </div>
+                    <button className="sidebar-logout" onClick={handleLogout}>
+                        ↪ Logout
+                    </button>
+                </div>
+            </aside>
+            <main className="dashboard-main">
+                <header className="dashboard-topbar">
+                    <div>
+                        <span className="topbar-label">SECURE CLINICAL ACCESS</span>
+                        <h3>My Activity</h3>
+                    </div>
+                    <div className="dashboard-user">
+                        <div className="user-avatar">
+                            {user.name ? user.name.charAt(0).toUpperCase() : "D"}
+                        </div>
+                        <div className="user-info">
+                            <strong>{user.name || "Doctor"}</strong>
+                            <span>Doctor</span>
+                        </div>
+                    </div>
+                </header>
+                <div className="dashboard-content">
+                    <DoctorActivity />
+                </div>
+            </main>
+        </div>
+    );
+}
+
 // Prevent doctor accounts from accessing the patient dashboard
 if (user.role !== "patient") {
     return (
@@ -94,7 +150,8 @@ if (user.role !== "patient") {
     { name: "Overview", icon: "▦" },
     { name: "Upload Records", icon: "＋" },
     { name: "My Records", icon: "▤" },
-    { name: "Share Records", icon: "⇧" }
+    { name: "Share Records", icon: "⇧" },
+    { name: "Audit History", icon: "◷" }
 ];
     return (
         <div className="dashboard-layout">
@@ -290,8 +347,9 @@ if (user.role !== "patient") {
                         <MyRecords />
                     )}
                     {activePage === "Share Records" && (
-    <ShareRecords />
-)}
+                        <ShareRecords />
+                    )}
+                    {activePage === "Audit History" && <AuditLogs />}
                 </div>
 
             </main>

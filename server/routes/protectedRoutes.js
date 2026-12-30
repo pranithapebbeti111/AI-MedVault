@@ -13,6 +13,10 @@ const {
     revokeShareAccess,
     getMyShares
 } = require("../controllers/shareController");
+const {
+    getMyAuditLogs,
+    getMyActivity
+} = require("../controllers/auditController");
 
 // Patient-only route
 router.get(
@@ -131,5 +135,21 @@ router.get(
     protect,
     authorizeRoles("patient"),
     getMyShares
+);
+
+// Patient audit history
+router.get(
+    "/audit/my-logs",
+    protect,
+    authorizeRoles("patient"),
+    getMyAuditLogs
+);
+
+// Doctor activity history
+router.get(
+    "/audit/my-activity",
+    protect,
+    authorizeRoles("doctor"),
+    getMyActivity
 );
 module.exports = router;

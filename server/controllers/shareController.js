@@ -7,6 +7,7 @@ const ShareAccess = require("../models/ShareAccess");
 const MedicalRecord = require("../models/MedicalRecord");
 
 const { decryptFile } = require("../utils/encryption");
+const { logAudit } = require("../utils/auditLogger");
 
 // Helper: Find an active sharing permission using the QR token
 const findActiveShare = async (shareToken) => {
@@ -96,6 +97,16 @@ const createShareAccess = async (req, res) => {
             expiresAt
         });
 
+        await logAudit({
+            patient: req.user.id,
+            actor: req.user.id,
+            actorRole: req.user.role,
+            action: "SHARE_CREATED",
+            shareAccess: shareAccess._id,
+            details: `Created sharing access for ${uniqueRecords.length} record(s) for ${Number(durationMinutes)} minute(s).`,
+            ipAddress: req.ip
+        });
+
         res.status(201).json({
             success: true,
             message: "Temporary sharing access created successfully",
@@ -129,12 +140,23 @@ const validateShareAccess = async (req, res) => {
             });
         }
 
+        const patientId = shareAccess.patient;
         await shareAccess.populate("patient", "name email");
 
         await shareAccess.populate(
             "records",
             "title documentType originalName fileSize createdAt"
         );
+
+        await logAudit({
+            patient: patientId,
+            actor: req.user.id,
+            actorRole: req.user.role,
+            action: "SHARE_VALIDATED",
+            shareAccess: shareAccess._id,
+            details: "Validated temporary sharing access.",
+            ipAddress: req.ip
+        });
 
         res.status(200).json({
             success: true,
@@ -216,6 +238,20 @@ const viewSharedRecord = async (req, res) => {
             record.encryption.authTag
         );
 
+        const isDownload = disposition === "attachment";
+        await logAudit({
+            patient: shareAccess.patient,
+            actor: req.user.id,
+            actorRole: req.user.role,
+            action: isDownload ? "DOCUMENT_DOWNLOADED" : "DOCUMENT_VIEWED",
+            shareAccess: shareAccess._id,
+            medicalRecord: record._id,
+            details: isDownload
+                ? "Downloaded a shared medical document."
+                : "Viewed a shared medical document.",
+            ipAddress: req.ip
+        });
+
         const safeName = path.basename(record.originalName)
             .replace(/[\r\n"]/g, "_");
 
@@ -224,7 +260,7 @@ const viewSharedRecord = async (req, res) => {
 
         res.setHeader(
             "Content-Disposition",
-            `${disposition === "attachment" ? "attachment" : "inline"}; filename="${safeName}"`
+            `${isDownload ? "attachment" : "inline"}; filename="${safeName}"`
         );
 
         res.setHeader("Cache-Control", "no-store, private");
@@ -264,6 +300,16 @@ const revokeShareAccess = async (req, res) => {
         shareAccess.revokedAt = new Date();
 
         await shareAccess.save();
+
+        await logAudit({
+            patient: req.user.id,
+            actor: req.user.id,
+            actorRole: req.user.role,
+            action: "SHARE_REVOKED",
+            shareAccess: shareAccess._id,
+            details: "Revoked temporary sharing access.",
+            ipAddress: req.ip
+        });
 
         res.status(200).json({
             success: true,
