@@ -34,6 +34,22 @@ const testExtraction = async () => {
 
         console.log("\nExtracted Text Preview:");
         console.log(result.extractedText.substring(0, 500));
+        console.log("\nEMBEDDING GENERATION SUCCESSFUL!");
+console.log("--------------------------------");
+
+console.log("Total chunks:", result.chunks.length);
+
+console.log("Total embeddings:", result.embeddings.length);
+
+console.log(
+    "Embedding dimensions:",
+    result.embeddings[0].length
+);
+
+console.log(
+    "First 5 embedding values:",
+    result.embeddings[0].slice(0, 5)
+);
 
     } catch (error) {
         console.error("\nTEST FAILED:", error.message);

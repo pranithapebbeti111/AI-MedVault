@@ -1,8 +1,22 @@
-﻿node_modules/
+﻿# Node
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Python
+venv/
+embedding-service/venv/
+__pycache__/
+*.pyc
+
+# Environment variables
 .env
 .env.*
+
+# Build files
 dist/
 build/
 *.log
+
 # Private medical documents
 server/private_uploads/

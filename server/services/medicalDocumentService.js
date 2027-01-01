@@ -3,10 +3,13 @@ const MedicalRecord = require("../models/MedicalRecord");
 
 const { decryptFile } = require("../utils/encryption");
 const extractTextFromPDF = require("../utils/pdfExtractor");
+const chunkText = require("../utils/textChunker");
+
+const generateEmbeddings = require("./embeddingService");
 
 const processMedicalDocument = async (recordId, patientId) => {
     try {
-        // 1. Verify record ownership
+        // Step 1: Find the patient's medical record
         const record = await MedicalRecord.findOne({
             _id: recordId,
             patient: patientId
@@ -16,33 +19,45 @@ const processMedicalDocument = async (recordId, patientId) => {
             throw new Error("Medical record not found or access denied");
         }
 
-        // 2. Read encrypted PDF
+        // Step 2: Read encrypted PDF
         const encryptedData = await fs.promises.readFile(
             record.storagePath
         );
 
-        // 3. Decrypt PDF in memory
+        // Step 3: Decrypt PDF
         const decryptedData = decryptFile(
             encryptedData,
             record.encryption.iv,
             record.encryption.authTag
         );
 
-        // 4. Extract PDF text
+        // Step 4: Extract PDF text
         const extractedText = await extractTextFromPDF(
             decryptedData
         );
 
-        // 5. Return extracted information internally
+        // Step 5: Divide extracted text into chunks
+        const chunks = chunkText(extractedText, 500, 100);
+
+        // Step 6: Generate embeddings for all chunks
+        const embeddings = await generateEmbeddings(chunks);
+
+        // Step 7: Return processed information
         return {
             recordId: record._id,
             title: record.title,
             documentType: record.documentType,
-            extractedText
+            extractedText,
+            chunks,
+            embeddings
         };
 
     } catch (error) {
-        console.error("Medical Document Processing Error:", error.message);
+        console.error(
+            "Medical Document Processing Error:",
+            error.message
+        );
+
         throw error;
     }
 };
